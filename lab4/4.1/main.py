@@ -1,4 +1,6 @@
 import math
+import os
+import matplotlib.pyplot as plt
 from methods import euler, runge_kutta4, adams4, runge_romberg
 
 
@@ -75,6 +77,39 @@ def main():
         print("{:4d} {:8.4f} {:14.6e} {:14.6e} {:14.6e}".format(
             i, xk, err_rr_e[i], err_rr_rk[i], err_rr_ad[i]
         ))
+
+    plt.figure(figsize=(10, 7))
+
+    plt.plot(x_e, y_e, 'o', label='Метод Эйлера', markersize=7)
+    plt.plot(x_rk, y_rk, 'o', label='Метод Рунге-Кутты 4-го порядка', markersize=7)
+    plt.plot(x_ad, y_ad, 'o', label='Метод Адамса 4-го порядка', markersize=7)
+
+    h_fine = 0.05
+    n_fine = int(round((b - x0) / h_fine))
+
+    x_e_f, y_e_f, _ = euler(f, g, x0, y0, z0, h_fine, n_fine)
+    x_rk_f, y_rk_f, _ = runge_kutta4(f, g, x0, y0, z0, h_fine, n_fine)
+    x_ad_f, y_ad_f, _ = adams4(f, g, x0, y0, z0, h_fine, n_fine)
+
+    plt.plot(x_e_f, y_e_f, '-', label='Эйлер, h = 0.05', linewidth=2)
+    plt.plot(x_rk_f, y_rk_f, '-', label='Рунге-Кутта, h = 0.05', linewidth=2)
+    plt.plot(x_ad_f, y_ad_f, '-', label='Адамс, h = 0.05', linewidth=2)
+
+    x_exact = [x0 + i * 0.001 for i in range(int((b - x0) / 0.001) + 1)]
+    y_exact = [exact(xi) for xi in x_exact]
+    plt.plot(x_exact, y_exact, '-', label='Точное решение', linewidth=2)
+
+    plt.xlabel('x')
+    plt.ylabel('y')
+    plt.title('Сравнение численных методов с точным решением')
+    plt.legend(loc='upper left', framealpha=0.95)
+    plt.grid(True)
+    plt.tight_layout()
+
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'graph.png')
+    plt.savefig(out_path, dpi=150)
+    print(f"\nГрафик сохранён: {out_path}")
+    plt.show()
 
 
 if __name__ == "__main__":
